@@ -1,0 +1,11 @@
+{
+  "name": "email-agent",
+  "display": "Mailroom and Email Agent",
+  "kind": "agent",
+  "description": "Mailroom (a claude.ai page that sorts personal Gmail) and the Email Agent (a local app for work mail). Patient information never leaves this repo.",
+  "repo": "tphan1412/email-agent",
+  "live": "claude.ai page for Mailroom (link in the repo's CLAUDE.md); local app",
+  "scheduled_tasks": [],
+  "tests": ["node mailroom/tests/smoke.mjs", "python3 -m pytest -q"],
+  "review": true
+}

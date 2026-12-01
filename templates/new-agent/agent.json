@@ -1,0 +1,11 @@
+{
+  "name": "",
+  "display": "",
+  "kind": "agent",
+  "description": "What this agent does, in one line.",
+  "repo": null,
+  "live": "",
+  "scheduled_tasks": [],
+  "tests": [],
+  "review": true
+}

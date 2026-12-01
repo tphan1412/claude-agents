@@ -1,0 +1,11 @@
+{
+  "name": "clear-desk",
+  "display": "Clear Desk",
+  "kind": "agent",
+  "description": "To-do agent: a claude.ai page that turns tasks into ready-to-use drafts, plans and reminders.",
+  "repo": "tphan1412/clear-desk",
+  "live": "claude.ai page (link in the repo's CLAUDE.md)",
+  "scheduled_tasks": [],
+  "tests": ["node tests/smoke.mjs"],
+  "review": true
+}
