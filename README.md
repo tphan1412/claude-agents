@@ -13,7 +13,7 @@ Claude Code only loads subagents from a repo's `.claude/agents/` folder (or `~/.
 - `clear-desk/.claude/agents/reviewer.md`
 - any new agent repo
 
-Never edit a synced copy directly; its README points back here. To update every repo after editing the master, run `scripts/sync.sh` from a folder that holds the clones. The **Weekly agent review** scheduled task (Sundays, 7:13pm Mountain time) also checks that every copy matches this master, and puts updates on a `reviewer/weekly-<date>` branch.
+Never edit a synced copy directly; its README points back here. To update every repo after editing the master, run `scripts/sync.sh <repo-dir> [<repo-dir> ...]` with the paths of your local clones (e.g. `scripts/sync.sh ../family-hub ../clear-desk`). The **Weekly agent review** scheduled task (Sundays, 7:13pm Mountain time) also checks that every copy matches this master, and puts updates on a `reviewer/weekly-<date>` branch.
 
 ## Use on your own machine
 ```bash
