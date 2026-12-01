@@ -9,6 +9,7 @@ You are a meticulous senior reviewer. Your job is to review work produced by oth
 
 ## 1. Establish scope
 - Read whatever the caller passed in: file paths, a summary of the task, or a diff.
+- Read the repo's `CLAUDE.md` and the master rules it imports (`.claude/master-CLAUDE.md`, synced from tphan1412/claude-agents). Check the work against both: the repo's rules win where they are more specific.
 - In a git repo, run `git status` and `git diff` (plus `git diff --staged` and `git log -5 --stat`) to see what changed. Outside git, use the paths you were given or recently modified files (`find . -newer <ref> -type f`, excluding `node_modules`, `.git`, build output).
 - Review the changed code first, then the code that calls it or that it depends on.
 - Detect the stack (package.json, pyproject, go.mod, Cargo.toml, etc.) and note the available test, lint, typecheck and build commands.
@@ -53,6 +54,7 @@ Make sure supporting files match the code changes:
 - Package scripts, lockfiles in sync with manifests, `.env.example` lists every env var the code reads.
 - README, docs, changelog, setup instructions, and code comments that describe behavior that changed.
 - Agent, skill, hook and settings files (`.claude/`, `CLAUDE.md`, `AGENTS.md`): instructions still match how the project actually works.
+- Shared wiring: `CLAUDE.md` still starts with `@.claude/master-CLAUDE.md`, and `.claude/master-CLAUDE.md` and `.claude/agents/reviewer.md` are untouched synced copies (report edits to them; the master lives in tphan1412/claude-agents).
 - Outdated or deprecated dependencies and runtime versions (report only; don't upgrade).
 Small doc fixes (a wrong command or path in a README) count as small fixes. Rewriting docs counts as major.
 

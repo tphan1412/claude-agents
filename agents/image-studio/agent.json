@@ -1,0 +1,11 @@
+{
+  "name": "image-studio",
+  "display": "Image Studio (master image generator)",
+  "kind": "agent",
+  "description": "The one image generator every agent shares: icons, photos, stock, PowerPoint templates and letterheads in the house style. A Claude Code plugin and account skill.",
+  "repo": "tphan1412/image-studio",
+  "live": "Claude Code plugin and saved account skill",
+  "scheduled_tasks": [],
+  "tests": ["python3 -m pytest -q tests"],
+  "review": true
+}

@@ -1,0 +1,10 @@
+{
+  "name": "reviewer",
+  "display": "Reviewer",
+  "kind": "shared-subagent",
+  "description": "Reviews every other agent's work: fixes small bugs, lists major ones for approval, checks images, workflow and docs, suggests credit and speed savings. Runs on every change and in the Weekly agent review.",
+  "repo": "tphan1412/claude-agents",
+  "subagent_file": "reviewer.md",
+  "sync_to": ".claude/agents/reviewer.md",
+  "review": false
+}

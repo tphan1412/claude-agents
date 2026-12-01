@@ -1,25 +1,62 @@
 # claude-agents
 
-The **master copy** of shared Claude Code subagents used by all of my agent repos. Edit agents here only.
+The **master directory** for all of my Claude agents. It holds:
 
-| Agent | File | What it does |
+- `CLAUDE.md`: the **master rules** every agent reads.
+- `agents/<name>/`: **one directory per agent**, each with an `agent.json` manifest (repo, live surface, scheduled tasks, tests). This is the registry the reviewer uses for its weekly review.
+- `agents/reviewer/reviewer.md`: the master copy of the shared **reviewer** subagent.
+- `templates/new-agent/` and `scripts/agents.py`: scaffolding so every new agent gets the master rules and the reviewer.
+- `scheduled/weekly-agent-review.md`: the prompt of the Weekly agent review task.
+
+This repo is public: it holds no personal data and no links to private pages. Each agent's code stays in its own private repo.
+
+## Agents
+
+| Directory | Agent | Code lives in |
 |---|---|---|
-| `reviewer` | `agents/reviewer.md` | Reviews other agents' work: fixes small bugs, lists major ones for approval, checks images, workflow and docs freshness, suggests credit and speed savings, and recommends improvements. |
+| `agents/reviewer/` | Reviewer (shared subagent) | here |
+| `agents/clear-desk/` | Clear Desk | `tphan1412/clear-desk` |
+| `agents/family-hub/` | Family Hub | `tphan1412/family-hub` |
+| `agents/image-studio/` | Image Studio (master image generator) | `tphan1412/image-studio` |
+| `agents/email-agent/` | Mailroom and Email Agent | `tphan1412/email-agent` |
+| `agents/financial-planner/` | Family Financial Planner | no repo yet (claude.ai page) |
 
-## How agent repos use it
-Claude Code only loads subagents from a repo's `.claude/agents/` folder (or `~/.claude/agents/`), so each agent repo keeps a **synced copy**:
+`python3 scripts/agents.py list` prints the same list from the manifests.
 
-- `family-hub/.claude/agents/reviewer.md`
-- `clear-desk/.claude/agents/reviewer.md`
-- any new agent repo
+## How every agent reads the master CLAUDE.md
+Claude Code only reads `CLAUDE.md` files inside the folder it runs in (and its parents), and cloud sessions clone each repo on its own. So each agent repo keeps a **synced copy**, and its own `CLAUDE.md` imports it on the first line:
 
-Never edit a synced copy directly; its README points back here. To update every repo after editing the master, run `scripts/sync.sh <repo-dir> [<repo-dir> ...]` with the paths of your local clones (e.g. `scripts/sync.sh ../family-hub ../clear-desk`). The **Weekly agent review** scheduled task (Sundays, 7:13pm Mountain time) also checks that every copy matches this master, and puts updates on a `reviewer/weekly-<date>` branch.
-
-## Use on your own machine
-```bash
-mkdir -p ~/.claude/agents && cp agents/*.md ~/.claude/agents/
+```
+<agent repo>/
+  CLAUDE.md                    starts with: @.claude/master-CLAUDE.md
+  .claude/master-CLAUDE.md     synced copy of this repo's CLAUDE.md
+  .claude/agents/reviewer.md   synced copy of agents/reviewer/reviewer.md
 ```
 
-## New agent repo checklist
-1. Copy `agents/reviewer.md` to `<repo>/.claude/agents/reviewer.md` (or run `scripts/sync.sh`).
-2. Add a "Review every change" section to the repo's `CLAUDE.md` (see family-hub for the wording).
+Never edit a synced copy. Edit the master here, then sync every repo you have cloned:
+
+```bash
+scripts/sync.sh ../family-hub ../clear-desk ../image-studio ../email-agent
+# or, with every agent repo cloned next to this one:
+scripts/sync.sh --workspace ..
+python3 scripts/agents.py check --workspace ..   # reports drift, changes nothing
+```
+
+The sync adds the import line to a repo's `CLAUDE.md` if it is missing. It copies only: review the diff in each repo, then commit and push.
+
+## Weekly review
+The **Weekly agent review** scheduled task (Sundays, 7:13pm Mountain time) reads `agents/*/agent.json`, checks every agent's wiring with `scripts/agents.py check`, compares each live agent with its source, and runs the reviewer. It also flags any agent repo that is missing from the registry and proposes its registration. Fixes go on a `reviewer/weekly-<date>` branch for you to merge. Its prompt lives in `scheduled/weekly-agent-review.md`.
+
+## Adding a new agent
+1. Create its own private repo and clone it next to this one.
+2. Register and scaffold it:
+   ```bash
+   python3 scripts/agents.py new my-agent --display "My Agent" --repo tphan1412/my-agent --repo-dir ../my-agent
+   ```
+   This creates `agents/my-agent/agent.json` here and, in the new repo, a `CLAUDE.md` (from `templates/new-agent/`) that imports the master, an `AGENTS.md` stub, and the synced master copy and reviewer.
+3. Fill in `tests` in `agent.json`, then commit both repos.
+
+## Use the reviewer on your own machine
+```bash
+mkdir -p ~/.claude/agents && cp agents/reviewer/reviewer.md ~/.claude/agents/
+```

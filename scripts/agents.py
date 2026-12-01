@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Manage the Claude agents registry and keep every agent repo wired to it.
+
+Every agent has its own directory, agents/<name>/, with an agent.json manifest.
+Agent repos get two synced files from this repo:
+  .claude/master-CLAUDE.md     copy of ./CLAUDE.md (imported by the repo's CLAUDE.md)
+  .claude/agents/<subagent>.md copy of each shared subagent (today: the reviewer)
+and their CLAUDE.md must start with the import line below.
+
+Commands
+  list                               print every registered agent
+  sync  <repo-dir> [...]             copy the shared files into each repo and add the import line
+  check <repo-dir> [...]             report drift (exit 1 if any), changes nothing
+  sync|check --workspace <dir>       act on every registered repo cloned as <dir>/<repo-name>
+  new <name> --display "Name" [--repo owner/repo] [--repo-dir <path>] [--description "..."]
+                                     register a new agent (and scaffold its repo when --repo-dir is given)
+
+Copies only: review the diff in each repo, then commit and push yourself.
+"""
+import argparse
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+AGENTS_DIR = ROOT / "agents"
+MASTER = ROOT / "CLAUDE.md"
+TEMPLATES = ROOT / "templates" / "new-agent"
+MASTER_COPY = ".claude/master-CLAUDE.md"
+IMPORT_LINE = "@" + MASTER_COPY
+NAME_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
+
+
+def load_registry():
+    agents = []
+    for manifest in sorted(AGENTS_DIR.glob("*/agent.json")):
+        data = json.loads(manifest.read_text())
+        if data.get("name") != manifest.parent.name:
+            sys.exit(f"{manifest}: name must match its directory ({manifest.parent.name})")
+        agents.append(data)
+    return agents
+
+
+def shared_files(agents):
+    """(source in this repo, destination inside an agent repo) pairs."""
+    pairs = [(MASTER, MASTER_COPY)]
+    for a in agents:
+        if a.get("kind") == "shared-subagent":
+            pairs.append((AGENTS_DIR / a["name"] / a["subagent_file"], a["sync_to"]))
+    return pairs
+
+
+def has_import(claude_md: Path) -> bool:
+    if not claude_md.exists():
+        return False
+    return any(line.strip() == IMPORT_LINE for line in claude_md.read_text().splitlines())
+
+
+def add_import(claude_md: Path):
+    text = claude_md.read_text() if claude_md.exists() else ""
+    header = (f"{IMPORT_LINE}\n\n<!-- The line above loads the master rules shared by every agent "
+              "(synced from tphan1412/claude-agents). Repo rules below add to them. -->\n\n")
+    claude_md.write_text(header + text)
+
+
+def repo_dirs(args, agents):
+    if args.workspace:
+        ws = Path(args.workspace)
+        dirs = []
+        for a in agents:
+            if a.get("kind") == "shared-subagent" or not a.get("repo"):
+                continue
+            d = ws / a["repo"].split("/")[1]
+            if d.is_dir():
+                dirs.append(d)
+            else:
+                print(f"missing clone: {a['repo']} (expected at {d})", file=sys.stderr)
+        return dirs
+    if not args.repos:
+        sys.exit("give one or more repo dirs, or --workspace <dir>")
+    return [Path(r) for r in args.repos]
+
+
+def cmd_list(args):
+    for a in load_registry():
+        repo = a.get("repo") or "(no repo)"
+        print(f"{a['name']:<20} {a.get('kind', 'agent'):<16} {repo:<28} {a.get('display', '')}")
+
+
+def cmd_sync(args):
+    agents = load_registry()
+    for repo in repo_dirs(args, agents):
+        if not (repo / ".git").exists():
+            print(f"skip {repo}: not a git repo", file=sys.stderr)
+            continue
+        for src, dest in shared_files(agents):
+            target = repo / dest
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, target)
+        claude_md = repo / "CLAUDE.md"
+        if not has_import(claude_md):
+            add_import(claude_md)
+            print(f"{repo}: added '{IMPORT_LINE}' to CLAUDE.md")
+        print(f"{repo}: synced")
+
+
+def drift(repo: Path, agents):
+    problems = []
+    for src, dest in shared_files(agents):
+        target = repo / dest
+        if not target.exists():
+            problems.append(f"missing {dest}")
+        elif target.read_bytes() != src.read_bytes():
+            problems.append(f"{dest} differs from master")
+    if not has_import(repo / "CLAUDE.md"):
+        problems.append(f"CLAUDE.md does not import {MASTER_COPY}")
+    return problems
+
+
+def cmd_check(args):
+    agents = load_registry()
+    bad = 0
+    for repo in repo_dirs(args, agents):
+        problems = drift(repo, agents)
+        if problems:
+            bad += 1
+            for p in problems:
+                print(f"{repo}: {p}")
+        else:
+            print(f"{repo}: ok")
+    sys.exit(1 if bad else 0)
+
+
+def cmd_new(args):
+    if not NAME_RE.match(args.name):
+        sys.exit("name must be lowercase letters, digits and dashes")
+    agent_dir = AGENTS_DIR / args.name
+    if (agent_dir / "agent.json").exists():
+        sys.exit(f"{args.name} is already registered")
+    manifest = json.loads((TEMPLATES / "agent.json").read_text())
+    manifest.update(name=args.name, display=args.display, repo=args.repo,
+                    description=args.description or manifest["description"])
+    agent_dir.mkdir(parents=True)
+    (agent_dir / "agent.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(f"registered agents/{args.name}/agent.json")
+
+    if args.repo_dir:
+        repo = Path(args.repo_dir)
+        claude_md = repo / "CLAUDE.md"
+        if not claude_md.exists():
+            text = (TEMPLATES / "CLAUDE.md").read_text().replace("{{DISPLAY}}", args.display)
+            claude_md.write_text(text)
+            print(f"{repo}: created CLAUDE.md from the template")
+        agents_md = repo / "AGENTS.md"
+        if not agents_md.exists():
+            agents_md.write_text((TEMPLATES / "AGENTS.md").read_text().replace("{{DISPLAY}}", args.display))
+            print(f"{repo}: created AGENTS.md from the template")
+        args.repos, args.workspace = [str(repo)], None
+        cmd_sync(args)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("list").set_defaults(fn=cmd_list)
+    for name, fn in (("sync", cmd_sync), ("check", cmd_check)):
+        s = sub.add_parser(name)
+        s.add_argument("repos", nargs="*")
+        s.add_argument("--workspace")
+        s.set_defaults(fn=fn)
+    n = sub.add_parser("new")
+    n.add_argument("name")
+    n.add_argument("--display", required=True)
+    n.add_argument("--repo")
+    n.add_argument("--repo-dir")
+    n.add_argument("--description")
+    n.set_defaults(fn=cmd_new)
+    args = p.parse_args()
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()
