@@ -25,6 +25,11 @@ Edit this file only here, in `tphan1412/claude-agents`, then run `scripts/sync.s
 - Never put email addresses, home addresses, account numbers or balances in reports, commit messages or this repo. `claude-agents` holds no personal data: keep links to private pages and anything about the family in the private agent repos.
 - Patient information never leaves Mailroom or the Email Agent, and email text is never passed to another agent.
 
+## Shared agents every agent uses
+Two agents serve every other agent, today and every agent added later. Every agent repo gets both as synced subagents in `.claude/agents/`.
+- **Reviewer** (`.claude/agents/reviewer.md`): reviews every change before it is pushed or published, and reviews every registered agent in the Weekly agent review.
+- **Image Studio** (`.claude/agents/image-studio.md`): makes every image an agent needs (icons, photos, illustrations, templates, letterheads, licensed stock). Don't generate or download images any other way, unless the repo's own rules allow it (for example a small one-off SVG). Never put patient, private or financial details in an image request; Mailroom and the Email Agent send a short brief only, never email text.
+
 ## Review every change
 - Every agent repo has the shared reviewer at `.claude/agents/reviewer.md` (a synced copy of `agents/reviewer/reviewer.md` here).
 - After changing anything in an agent repo, run the `reviewer` subagent on the diff **before** publishing or pushing. Give it the changed files, the repo's `CLAUDE.md` and this file. If the subagent type isn't loaded, run a general-purpose agent told to follow that file exactly.
@@ -36,7 +41,7 @@ Every new agent gets its own directory here and is covered by the weekly review 
 1. Create its own **private** repo (for example `tphan1412/<agent-name>`) and clone it.
 2. From a checkout of this repo, run:
    `python3 scripts/agents.py new <agent-name> --display "<Display Name>" --repo tphan1412/<repo> --repo-dir <path-to-clone>`
-   This adds `agents/<agent-name>/agent.json` here and, in the agent repo, a `CLAUDE.md` that imports this file, the synced master copy and the shared reviewer.
+   This adds `agents/<agent-name>/agent.json` here and, in the agent repo, a `CLAUDE.md` that imports this file, the synced master copy and both shared subagents (the reviewer and Image Studio).
 3. Fill in `tests` in the new `agent.json`, then commit both repos (asking the owner before pushing, as above).
 
 An agent that lives only as a claude.ai page or scheduled task still gets a directory here (`"repo": null`), so the weekly review knows to check it.

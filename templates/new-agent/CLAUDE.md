@@ -11,5 +11,8 @@
 - Say what to republish or update when each file changes, and whether the owner has pre-approved pushes for this repo.
 
 ## Review every change
-- The reviewer's master copy lives in tphan1412/claude-agents (`agents/reviewer/reviewer.md`). Never edit `.claude/agents/reviewer.md` or `.claude/master-CLAUDE.md` here; change the master, then run its `scripts/sync.sh`.
+- The shared subagents' master copies live in tphan1412/claude-agents (`agents/reviewer/reviewer.md`, `agents/image-studio/image-studio.md`). Never edit `.claude/agents/*.md` or `.claude/master-CLAUDE.md` here; change the master, then run its `scripts/sync.sh`.
 - After changing anything, run the `reviewer` subagent on the diff before publishing or pushing, then re-run the tests listed in this agent's `agent.json`.
+
+## Images
+- For any image this agent needs, use the `image-studio` subagent (`.claude/agents/image-studio.md`).

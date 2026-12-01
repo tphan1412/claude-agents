@@ -2,10 +2,14 @@
   "name": "image-studio",
   "display": "Image Studio (master image generator)",
   "kind": "agent",
-  "description": "The one image generator every agent shares: icons, photos, stock, PowerPoint templates and letterheads in the house style. A Claude Code plugin and account skill.",
+  "description": "The one image generator every agent shares: icons, photos, stock, PowerPoint templates and letterheads in the house style. A Claude Code plugin and account skill. Every agent repo gets the shared image-studio subagent so it can call Image Studio for any image.",
   "repo": "tphan1412/image-studio",
   "live": "Claude Code plugin and saved account skill",
   "scheduled_tasks": [],
-  "tests": ["python3 -m pytest -q tests"],
-  "review": true
+  "tests": [
+    "python3 -m pytest -q tests"
+  ],
+  "review": true,
+  "subagent_file": "image-studio.md",
+  "sync_to": ".claude/agents/image-studio.md"
 }

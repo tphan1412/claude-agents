@@ -5,7 +5,8 @@ The **master directory** for all of my Claude agents. It holds:
 - `CLAUDE.md`: the **master rules** every agent reads.
 - `agents/<name>/`: **one directory per agent**, each with an `agent.json` manifest (repo, live surface, scheduled tasks, tests). This is the registry the reviewer uses for its weekly review.
 - `agents/reviewer/reviewer.md`: the master copy of the shared **reviewer** subagent.
-- `templates/new-agent/` and `scripts/agents.py`: scaffolding so every new agent gets the master rules and the reviewer.
+- `agents/image-studio/image-studio.md`: the master copy of the shared **Image Studio** subagent, which every agent calls for images.
+- `templates/new-agent/` and `scripts/agents.py`: scaffolding so every new agent gets the master rules, the reviewer and Image Studio.
 - `scheduled/weekly-agent-review.md`: the prompt of the Weekly agent review task.
 
 This repo is public: it holds no personal data and no links to private pages. Each agent's code stays in its own private repo.
@@ -19,7 +20,7 @@ This repo is public: it holds no personal data and no links to private pages. Ea
 | `agents/family-hub/` | Family Hub | `tphan1412/family-hub` |
 | `agents/image-studio/` | Image Studio (master image generator) | `tphan1412/image-studio` |
 | `agents/email-agent/` | Mailroom and Email Agent | `tphan1412/email-agent` |
-| `agents/financial-planner/` | Family Financial Planner | no repo yet (claude.ai page) |
+| `agents/financial-planner/` | Family Financial Planner | `tphan1412/financial-planner` |
 
 `python3 scripts/agents.py list` prints the same list from the manifests.
 
@@ -31,12 +32,15 @@ Claude Code only reads `CLAUDE.md` files inside the folder it runs in (and its p
   CLAUDE.md                    starts with: @.claude/master-CLAUDE.md
   .claude/master-CLAUDE.md     synced copy of this repo's CLAUDE.md
   .claude/agents/reviewer.md   synced copy of agents/reviewer/reviewer.md
+  .claude/agents/image-studio.md  synced copy of agents/image-studio/image-studio.md
 ```
+
+Every agent.json with `subagent_file` and `sync_to` is shared this way with every other agent repo, so a new agent gets the reviewer and Image Studio as soon as it is registered. The image-studio repo doesn't get a copy of its own subagent.
 
 Never edit a synced copy. Edit the master here, then sync every repo you have cloned:
 
 ```bash
-scripts/sync.sh ../family-hub ../clear-desk ../image-studio ../email-agent
+scripts/sync.sh ../family-hub ../clear-desk ../image-studio ../email-agent ../financial-planner
 # or, with every agent repo cloned next to this one:
 scripts/sync.sh --workspace ..
 python3 scripts/agents.py check --workspace ..   # reports drift, changes nothing
@@ -53,7 +57,7 @@ The **Weekly agent review** scheduled task (Sundays, 7:13pm Mountain time) reads
    ```bash
    python3 scripts/agents.py new my-agent --display "My Agent" --repo tphan1412/my-agent --repo-dir ../my-agent
    ```
-   This creates `agents/my-agent/agent.json` here and, in the new repo, a `CLAUDE.md` (from `templates/new-agent/`) that imports the master, an `AGENTS.md` stub, and the synced master copy and reviewer.
+   This creates `agents/my-agent/agent.json` here and, in the new repo, a `CLAUDE.md` (from `templates/new-agent/`) that imports the master, an `AGENTS.md` stub, the synced master copy, the reviewer and Image Studio.
 3. Fill in `tests` in `agent.json`, then commit both repos.
 
 ## Use the reviewer on your own machine
