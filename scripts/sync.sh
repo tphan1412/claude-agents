@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the master CLAUDE.md and every shared subagent (today: the reviewer) into
+# Copy the master CLAUDE.md and every shared subagent (the reviewer, Image Studio) into
 # each agent repo, and make sure its CLAUDE.md imports the master copy.
 # Usage: scripts/sync.sh <repo-dir> [<repo-dir> ...]
 #        scripts/sync.sh --workspace <dir>   (every registered repo cloned under <dir>)

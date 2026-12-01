@@ -2,10 +2,15 @@
   "name": "financial-planner",
   "display": "Family Financial Planner",
   "kind": "agent",
-  "description": "Family finances dashboard (a claude.ai page) and its daily financial watch. It has no repo yet: its source lives in the page's own data store.",
-  "repo": null,
-  "live": "claude.ai page (link in the Weekly agent review task)",
-  "scheduled_tasks": ["Daily financial watch (alert-only + weekly summary)", "Tax year rollover reminder"],
-  "tests": [],
+  "description": "Family finances dashboard (a claude.ai page built from an artifact type) and its daily financial watch. Its repo mirrors the page code, data sources and task prompts.",
+  "repo": "tphan1412/financial-planner",
+  "live": "claude.ai page (link in the repo's CLAUDE.md)",
+  "scheduled_tasks": [
+    "Daily financial watch (alert-only + weekly summary)",
+    "Tax year rollover reminder"
+  ],
+  "tests": [
+    "bash tests/check.sh"
+  ],
   "review": true
 }

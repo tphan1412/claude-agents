@@ -2,9 +2,11 @@
 """Manage the Claude agents registry and keep every agent repo wired to it.
 
 Every agent has its own directory, agents/<name>/, with an agent.json manifest.
-Agent repos get two synced files from this repo:
+Agent repos get these synced files from this repo:
   .claude/master-CLAUDE.md     copy of ./CLAUDE.md (imported by the repo's CLAUDE.md)
-  .claude/agents/<subagent>.md copy of each shared subagent (today: the reviewer)
+  .claude/agents/<subagent>.md copy of each shared subagent: every agent.json with
+                               "subagent_file" and "sync_to" (today: the reviewer and
+                               Image Studio). An agent's own repo doesn't get its own subagent.
 and their CLAUDE.md must start with the import line below.
 
 Commands
@@ -21,6 +23,7 @@ import argparse
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -43,12 +46,42 @@ def load_registry():
     return agents
 
 
-def shared_files(agents):
-    """(source in this repo, destination inside an agent repo) pairs."""
+def repo_name(a):
+    return a["repo"].split("/")[1] if a.get("repo") else None
+
+
+def github_repo(repo: Path):
+    """owner/repo from the clone's origin remote (lowercase), or None."""
+    try:
+        url = subprocess.run(["git", "-C", str(repo), "remote", "get-url", "origin"],
+                             capture_output=True, text=True, check=True).stdout.strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return None
+    m = re.search(r"github\.com[:/]+([^/]+/[^/]+?)(?:\.git)?/?$", url)
+    return m.group(1).lower() if m else None
+
+
+def shared_files(agents, repo=None):
+    """(source in this repo, destination inside an agent repo) pairs for the repo at `repo`.
+
+    Every agent with "subagent_file" and "sync_to" is shared with every other agent repo,
+    so a newly registered agent gets all of them. A repo is not sent its own subagent.
+    """
     pairs = [(MASTER, MASTER_COPY)]
+    full = github_repo(Path(repo)) if repo else None
+    folder = Path(repo).resolve().name.lower() if repo else None
+
+    def is_own(a):
+        if not repo or not a.get("repo") or a.get("kind") == "shared-subagent":
+            return False
+        if full:  # trust the remote; fall back to the folder name only without one
+            return a["repo"].lower() == full
+        return repo_name(a).lower() == folder
+
     for a in agents:
-        if a.get("kind") == "shared-subagent":
-            pairs.append((AGENTS_DIR / a["name"] / a["subagent_file"], a["sync_to"]))
+        if not (a.get("subagent_file") and a.get("sync_to")) or is_own(a):
+            continue
+        pairs.append((AGENTS_DIR / a["name"] / a["subagent_file"], a["sync_to"]))
     return pairs
 
 
@@ -72,7 +105,7 @@ def repo_dirs(args, agents):
         for a in agents:
             if a.get("kind") == "shared-subagent" or not a.get("repo"):
                 continue
-            d = ws / a["repo"].split("/")[1]
+            d = ws / repo_name(a)
             if d.is_dir():
                 dirs.append(d)
             else:
@@ -95,7 +128,7 @@ def cmd_sync(args):
         if not (repo / ".git").exists():
             print(f"skip {repo}: not a git repo", file=sys.stderr)
             continue
-        for src, dest in shared_files(agents):
+        for src, dest in shared_files(agents, repo):
             target = repo / dest
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, target)
@@ -108,7 +141,7 @@ def cmd_sync(args):
 
 def drift(repo: Path, agents):
     problems = []
-    for src, dest in shared_files(agents):
+    for src, dest in shared_files(agents, repo):
         target = repo / dest
         if not target.exists():
             problems.append(f"missing {dest}")

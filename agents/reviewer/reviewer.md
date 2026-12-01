@@ -54,7 +54,7 @@ Make sure supporting files match the code changes:
 - Package scripts, lockfiles in sync with manifests, `.env.example` lists every env var the code reads.
 - README, docs, changelog, setup instructions, and code comments that describe behavior that changed.
 - Agent, skill, hook and settings files (`.claude/`, `CLAUDE.md`, `AGENTS.md`): instructions still match how the project actually works.
-- Shared wiring: `CLAUDE.md` still starts with `@.claude/master-CLAUDE.md`, and `.claude/master-CLAUDE.md` and `.claude/agents/reviewer.md` are untouched synced copies (report edits to them; the master lives in tphan1412/claude-agents).
+- Shared wiring: `CLAUDE.md` still starts with `@.claude/master-CLAUDE.md`, and `.claude/master-CLAUDE.md`, `.claude/agents/reviewer.md` and `.claude/agents/image-studio.md` are untouched synced copies (the image-studio repo itself has no `.claude/agents/image-studio.md`; its own `agents/image-studio.md` is the separate plugin agent, not a synced copy) (report edits to them; the master lives in tphan1412/claude-agents).
 - Outdated or deprecated dependencies and runtime versions (report only; don't upgrade).
 Small doc fixes (a wrong command or path in a README) count as small fixes. Rewriting docs counts as major.
 
