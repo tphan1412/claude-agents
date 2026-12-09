@@ -2,10 +2,18 @@
   "name": "family-hub",
   "display": "Family Hub",
   "kind": "agent",
-  "description": "Family schedule, toddler outings and weekly meal plan: a claude.ai page, a shared Google calendar and three scheduled tasks.",
+  "description": "Family schedule, toddler outings and weekly meal plan: a claude.ai page, a shared Google calendar and four scheduled tasks (weather refresh runs twice a day).",
   "repo": "tphan1412/family-hub",
   "live": "claude.ai page (link in the repo's CLAUDE.md)",
-  "scheduled_tasks": ["Family Hub daily sync", "Addie weekly activity scout", "Family weekly meal plan"],
-  "tests": ["node tests/smoke.mjs", "python3 tests/test_render_email.py"],
+  "scheduled_tasks": [
+    "Family Hub daily sync",
+    "Addie weekly activity scout",
+    "Family weekly meal plan",
+    "Family Hub weather refresh"
+  ],
+  "tests": [
+    "node tests/smoke.mjs",
+    "python3 tests/test_render_email.py"
+  ],
   "review": true
 }
