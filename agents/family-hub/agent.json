@@ -13,7 +13,8 @@
   ],
   "tests": [
     "node tests/smoke.mjs",
-    "python3 tests/test_render_email.py"
+    "python3 tests/test_render_email.py",
+    "python3 tests/test_weather.py"
   ],
   "review": true
 }
