@@ -6,6 +6,10 @@
   "repo": "tphan1412/email-agent",
   "live": "claude.ai page for Mailroom (link in the repo's CLAUDE.md); local app",
   "scheduled_tasks": [],
-  "tests": ["node mailroom/tests/smoke.mjs", "python3 -m pytest -q"],
+  "tests": [
+    "node mailroom/tests/smoke.mjs",
+    "python3 -m pip install -q -r requirements.txt",
+    "python3 -m pytest -q"
+  ],
   "review": true
 }
