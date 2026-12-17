@@ -21,6 +21,7 @@ This repo is public: it holds no personal data and no links to private pages. Ea
 | `agents/image-studio/` | Image Studio (master image generator) | `tphan1412/image-studio` |
 | `agents/email-agent/` | Mailroom and Email Agent | `tphan1412/email-agent` |
 | `agents/financial-planner/` | Family Financial Planner | `tphan1412/financial-planner` |
+| `agents/house-inventory/` | House Inventory | `tphan1412/house-inventory` |
 
 `python3 scripts/agents.py list` prints the same list from the manifests.
 
@@ -40,7 +41,7 @@ Every agent.json with `subagent_file` and `sync_to` is shared this way with ever
 Never edit a synced copy. Edit the master here, then sync every repo you have cloned:
 
 ```bash
-scripts/sync.sh ../family-hub ../clear-desk ../image-studio ../email-agent ../financial-planner
+scripts/sync.sh ../family-hub ../clear-desk ../image-studio ../email-agent ../financial-planner ../house-inventory
 # or, with every agent repo cloned next to this one:
 scripts/sync.sh --workspace ..
 python3 scripts/agents.py check --workspace ..   # reports drift, changes nothing

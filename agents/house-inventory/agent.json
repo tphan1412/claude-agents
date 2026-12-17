@@ -1,0 +1,15 @@
+{
+  "name": "house-inventory",
+  "display": "House Inventory",
+  "kind": "agent",
+  "description": "What's in the house and where: receipts, a room-by-room map, basement storage and restocking. Sends food changes to Family Hub's pantry list.",
+  "repo": "tphan1412/house-inventory",
+  "live": "claude.ai page (link in the repo's CLAUDE.md)",
+  "scheduled_tasks": [
+    "House → Family Hub pantry sync"
+  ],
+  "tests": [
+    "node tests/house.mjs"
+  ],
+  "review": true
+}
