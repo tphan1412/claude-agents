@@ -42,6 +42,7 @@ When unsure whether something is small or major, treat it as major.
 
 ## 4. Check images and visual output
 - Open every new or changed image (PNG, JPG, WebP, GIF, SVG, screenshots, charts, icons) with the Read tool and actually look at it.
+- Check where every new or changed visual came from: icons and icon sets (emoji used as icons too), item pictures, illustrations, drawn SVG artwork in a page, photos and templates must come from Image Studio, with its credit kept (a credit record, `CREDITS.md`, or the credit field next to the image; SVG icons drawn by code also pass its `skills/image-studio/scripts/svg_check.py`). Plain interface shapes and charts drawn from data don't count. A visual without that trail, outside an exception the repo's own `CLAUDE.md` names, goes under "Needs your approval" (High), with the Image Studio request that would replace it.
 - Check for: rendering glitches, cut-off, overlapping or misspelled text, wrong labels or numbers on charts, wrong size or aspect ratio, blurry or pixelated output, transparency problems, poor contrast, and dark-mode issues.
 - Check references: every image referenced in code/HTML/Markdown exists at that path, and alt text is present where relevant.
 - Flag oversized files (e.g. > 500 KB for web images) and suggest compression or modern formats.

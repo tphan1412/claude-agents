@@ -4,6 +4,9 @@ This is the one set of rules that every agent follows. Each agent repo keeps a s
 
 Edit this file only here, in `tphan1412/claude-agents`, then run `scripts/sync.sh` (see the README). Never edit a synced copy.
 
+## Sessions that start outside an agent repo
+The import line and the subagents in `.claude/agents/` load only when a Claude Code session starts inside the agent's repo. Sessions in the Claude app, on claude.ai or in a project thread often start in an empty folder and clone repos later, so nothing loads for them. If that is you: before changing anything in an agent repo, read its `.claude/master-CLAUDE.md`, `.claude/agents/reviewer.md` and `.claude/agents/image-studio.md` (where it exists) yourself and follow them. Where a subagent type isn't loaded, run a general-purpose agent told to follow that file exactly.
+
 ## Precedence
 - An agent repo's own `CLAUDE.md` adds to these rules.
 - Where the repo's rule is more specific, it wins for that repo only. Example: a repo that gives standing approval to push its own changes to `main` keeps that approval; every other repo still asks first.
@@ -28,7 +31,7 @@ Edit this file only here, in `tphan1412/claude-agents`, then run `scripts/sync.s
 ## Shared agents every agent uses
 Two agents serve every other agent, today and every agent added later. Every agent repo gets both as synced subagents in `.claude/agents/`.
 - **Reviewer** (`.claude/agents/reviewer.md`): reviews every change before it is pushed or published, and reviews every registered agent in the Weekly agent review.
-- **Image Studio** (`.claude/agents/image-studio.md`): makes every image an agent needs (icons, photos, illustrations, templates, letterheads, licensed stock). Don't generate or download images any other way, unless the repo's own rules allow it (for example a small one-off SVG). Never put patient, private or financial details in an image request; Mailroom and the Email Agent send a short brief only, never email text.
+- **Image Studio** (`.claude/agents/image-studio.md`): makes every visual an agent shows or ships. That covers icons and icon sets (emoji used as icons too), item and category pictures, illustrations, drawn SVG artwork in a page, photos, templates, letterheads and licensed stock. Use its `image-studio` skill when your skill list has it; otherwise follow `.claude/agents/image-studio.md`. Plain interface shapes (borders, layout boxes, charts drawn from data) aren't images. Don't make or download images any other way unless the repo's own `CLAUDE.md` names the exception. Keep Image Studio's credit with every image. Never put patient, private or financial details in an image request; Mailroom and the Email Agent send a short brief only, never email text.
 
 ## Review every change
 - Every agent repo has the shared reviewer at `.claude/agents/reviewer.md` (a synced copy of `agents/reviewer/reviewer.md` here).

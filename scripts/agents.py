@@ -7,11 +7,11 @@ Agent repos get these synced files from this repo:
   .claude/agents/<subagent>.md copy of each shared subagent: every agent.json with
                                "subagent_file" and "sync_to" (today: the reviewer and
                                Image Studio). An agent's own repo doesn't get its own subagent.
-and their CLAUDE.md must start with the import line below.
+and their CLAUDE.md must start with the import line below, followed by the shared-setup NOTE.
 
 Commands
   list                               print every registered agent
-  sync  <repo-dir> [...]             copy the shared files into each repo and add the import line
+  sync  <repo-dir> [...]             copy the shared files into each repo, add the import line and note
   check <repo-dir> [...]             report drift (exit 1 if any), changes nothing
   sync|check --workspace <dir>       act on every registered repo cloned as <dir>/<repo-name>
   new <name> --display "Name" [--repo owner/repo] [--repo-dir <path>] [--description "..."]
@@ -91,11 +91,44 @@ def has_import(claude_md: Path) -> bool:
     return any(line.strip() == IMPORT_LINE for line in claude_md.read_text().splitlines())
 
 
+OLD_NOTE = ("<!-- The line above loads the master rules shared by every agent "
+            "(synced from tphan1412/claude-agents). Repo rules below add to them. -->")
+NOTE = ("> Shared setup (synced from tphan1412/claude-agents): the line above loads the master rules, and the repo rules below add to them. "
+        "If your session did not start inside this repo, that line and the subagents in `.claude/agents/` were not loaded for you: "
+        "read `.claude/master-CLAUDE.md`, `.claude/agents/reviewer.md` and `.claude/agents/image-studio.md` (where it exists) now and follow them. "
+        "Every icon, picture or illustration comes from Image Studio.")
+
+
 def add_import(claude_md: Path):
     text = claude_md.read_text() if claude_md.exists() else ""
-    header = (f"{IMPORT_LINE}\n\n<!-- The line above loads the master rules shared by every agent "
-              "(synced from tphan1412/claude-agents). Repo rules below add to them. -->\n\n")
-    claude_md.write_text(header + text)
+    claude_md.write_text(f"{IMPORT_LINE}\n\n{NOTE}\n\n" + text)
+
+
+NOTE_PREFIX = NOTE.split(":", 1)[0]  # "> Shared setup (synced from tphan1412/claude-agents)"
+
+
+def update_note(claude_md: Path) -> bool:
+    """Make the note under the import line the current NOTE. True if changed.
+
+    Replaces the old HTML note or an earlier wording of NOTE; adds NOTE under the
+    import line when there is no note at all, so `sync` fixes every drift `check` reports.
+    """
+    if not claude_md.exists():
+        return False
+    text = claude_md.read_text()
+    if NOTE in text:
+        return False
+    lines = text.splitlines(keepends=True)
+    for i, line in enumerate(lines):
+        if line.strip() == OLD_NOTE or line.startswith(NOTE_PREFIX):
+            lines[i] = NOTE + "\n"
+            break
+    else:
+        i = next(i for i, line in enumerate(lines) if line.strip() == IMPORT_LINE)
+        rest = "".join(lines[i + 1:]).lstrip("\n")
+        lines[i:] = [IMPORT_LINE + "\n\n", NOTE + "\n\n", rest]
+    claude_md.write_text("".join(lines))
+    return True
 
 
 def repo_dirs(args, agents):
@@ -136,6 +169,8 @@ def cmd_sync(args):
         if not has_import(claude_md):
             add_import(claude_md)
             print(f"{repo}: added '{IMPORT_LINE}' to CLAUDE.md")
+        elif update_note(claude_md):
+            print(f"{repo}: updated the shared-setup note in CLAUDE.md")
         print(f"{repo}: synced")
 
 
@@ -149,6 +184,8 @@ def drift(repo: Path, agents):
             problems.append(f"{dest} differs from master")
     if not has_import(repo / "CLAUDE.md"):
         problems.append(f"CLAUDE.md does not import {MASTER_COPY}")
+    elif NOTE not in (repo / "CLAUDE.md").read_text():
+        problems.append("CLAUDE.md lacks the current shared-setup note")
     return problems
 
 

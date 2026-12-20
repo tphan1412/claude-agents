@@ -38,6 +38,8 @@ Claude Code only reads `CLAUDE.md` files inside the folder it runs in (and its p
 
 Every agent.json with `subagent_file` and `sync_to` is shared this way with every other agent repo, so a new agent gets the reviewer and Image Studio as soon as it is registered. The image-studio repo doesn't get a copy of its own subagent.
 
+Those files load only when a Claude Code session starts inside the agent's repo. A session that starts elsewhere (the Claude app, claude.ai, a project thread) and clones the repo later gets none of it automatically, so the note under each repo's import line tells it to read the master copy and both subagent files itself. For Image Studio to show up in every session without any repo, add it to your Claude account as a skill: upload a zip of `skills/image-studio/` from `tphan1412/image-studio` in Claude's settings under Skills.
+
 Never edit a synced copy. Edit the master here, then sync every repo you have cloned:
 
 ```bash
@@ -47,7 +49,7 @@ scripts/sync.sh --workspace ..
 python3 scripts/agents.py check --workspace ..   # reports drift, changes nothing
 ```
 
-The sync adds the import line to a repo's `CLAUDE.md` if it is missing. It copies only: review the diff in each repo, then commit and push.
+The sync adds the import line to a repo's `CLAUDE.md` if it is missing, and puts the current shared-setup note under it (replacing an older note). It copies only: review the diff in each repo, then commit and push.
 
 ## Weekly review
 The **Weekly agent review** scheduled task (Sundays, 7:13pm Mountain time) reads `agents/*/agent.json`, checks every agent's wiring with `scripts/agents.py check`, compares each live agent with its source, and runs the reviewer. It also flags any agent repo that is missing from the registry and proposes its registration. Fixes go on a `reviewer/weekly-<date>` branch for you to merge. Its prompt lives in `scheduled/weekly-agent-review.md`.
