@@ -1,0 +1,38 @@
+[
+  {
+    "file": "house-inventory.png",
+    "kind": "handmade",
+    "engine": "svg-handmade",
+    "title": "Home screen icon: house inventory",
+    "author": "Image Studio",
+    "license": "Owned by you",
+    "license_url": "",
+    "source_url": "",
+    "attribution": "Original icon, Image Studio",
+    "created": "2026-12-31"
+  },
+  {
+    "file": "family-hub.png",
+    "kind": "handmade",
+    "engine": "svg-handmade",
+    "title": "Home screen icon: family hub",
+    "author": "Image Studio",
+    "license": "Owned by you",
+    "license_url": "",
+    "source_url": "",
+    "attribution": "Original icon, Image Studio",
+    "created": "2026-12-31"
+  },
+  {
+    "file": "financial-planner.png",
+    "kind": "handmade",
+    "engine": "svg-handmade",
+    "title": "Home screen icon: financial planner",
+    "author": "Image Studio",
+    "license": "Owned by you",
+    "license_url": "",
+    "source_url": "",
+    "attribution": "Original icon, Image Studio",
+    "created": "2026-12-31"
+  }
+]
