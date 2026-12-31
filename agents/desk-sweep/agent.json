@@ -1,0 +1,14 @@
+{
+  "name": "desk-sweep",
+  "display": "Desk Sweep",
+  "kind": "agent",
+  "description": "Desktop app (Mac and Windows) that plans a tidy-up of Downloads and Desktop: sort by type, exact duplicates, 20 biggest files. Moves only on Apply; removals go to the Trash.",
+  "repo": "tphan1412/desk-sweep",
+  "live": "claude.ai page installed as a desktop app (link in the claude-agents channel memory)",
+  "scheduled_tasks": [],
+  "tests": [
+    "node tests/core.test.mjs",
+    "JSDOM_DIR=<jsdom>/node_modules node tests/page.test.mjs"
+  ],
+  "review": true
+}
