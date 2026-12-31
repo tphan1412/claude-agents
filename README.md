@@ -19,7 +19,7 @@ This repo is public: it holds no personal data and no links to private pages. Ea
 | `agents/clear-desk/` | Clear Desk (archived Dec 2026) | `tphan1412/clear-desk` |
 | `agents/family-hub/` | Family Hub | `tphan1412/family-hub` |
 | `agents/image-studio/` | Image Studio (master image generator) | `tphan1412/image-studio` |
-| `agents/email-agent/` | Mailroom and Email Agent | `tphan1412/email-agent` |
+| `agents/email-agent/` | Mailroom and Email Agent (archived Dec 2026) | `tphan1412/email-agent` |
 | `agents/financial-planner/` | Family Financial Planner | `tphan1412/financial-planner` |
 | `agents/house-inventory/` | House Inventory | `tphan1412/house-inventory` |
 

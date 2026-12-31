@@ -6,6 +6,11 @@
   "repo": "tphan1412/email-agent",
   "live": "claude.ai page for Mailroom (link in the repo's CLAUDE.md); local app",
   "scheduled_tasks": [],
-  "tests": ["node mailroom/tests/smoke.mjs", "python3 -m pytest -q"],
-  "review": true
+  "tests": [
+    "node mailroom/tests/smoke.mjs",
+    "python3 -m pytest -q"
+  ],
+  "review": false,
+  "archived": "2026-12-30",
+  "archived_note": "Archived at the owner's word (Mailroom no longer used). The repo also holds the local work-mail Email Agent; unarchive this entry if that app should be reviewed again. The GitHub repo itself is archived from its Settings page by the owner."
 }
