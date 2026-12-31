@@ -22,7 +22,7 @@ This repo is public: it holds no personal data and no links to private pages. Ea
 | `agents/email-agent/` | Mailroom and Email Agent (archived Dec 2026) | `tphan1412/email-agent` |
 | `agents/financial-planner/` | Family Financial Planner | `tphan1412/financial-planner` |
 | `agents/house-inventory/` | House Inventory | `tphan1412/house-inventory` |
-| `agents/desk-sweep/` | Desk Sweep (desktop app for Mac and Windows) | `tphan1412/desk-sweep` (not created yet) |
+| `agents/desk-sweep/` | Desk Sweep (desktop app for Mac and Windows) | `tphan1412/desk-sweep` |
 
 `python3 scripts/agents.py list` prints the same list from the manifests.
 
