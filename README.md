@@ -16,7 +16,7 @@ This repo is public: it holds no personal data and no links to private pages. Ea
 | Directory | Agent | Code lives in |
 |---|---|---|
 | `agents/reviewer/` | Reviewer (shared subagent) | here |
-| `agents/clear-desk/` | Clear Desk | `tphan1412/clear-desk` |
+| `agents/clear-desk/` | Clear Desk (archived Dec 2026; the repo is archived on GitHub) | `tphan1412/clear-desk` |
 | `agents/family-hub/` | Family Hub | `tphan1412/family-hub` |
 | `agents/image-studio/` | Image Studio (master image generator) | `tphan1412/image-studio` |
 | `agents/email-agent/` | Mailroom and Email Agent | `tphan1412/email-agent` |

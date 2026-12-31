@@ -136,7 +136,7 @@ def repo_dirs(args, agents):
         ws = Path(args.workspace)
         dirs = []
         for a in agents:
-            if a.get("kind") == "shared-subagent" or not a.get("repo"):
+            if a.get("kind") == "shared-subagent" or not a.get("repo") or a.get("archived"):
                 continue
             d = ws / repo_name(a)
             if d.is_dir():
@@ -152,7 +152,7 @@ def repo_dirs(args, agents):
 def cmd_list(args):
     for a in load_registry():
         repo = a.get("repo") or "(no repo)"
-        print(f"{a['name']:<20} {a.get('kind', 'agent'):<16} {repo:<28} {a.get('display', '')}")
+        print(f"{a['name']:<20} {a.get('kind', 'agent'):<16} {repo:<28} {a.get('display', '')}" + (" (archived)" if a.get("archived") else ""))
 
 
 def cmd_sync(args):
